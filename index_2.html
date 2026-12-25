@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>رشاقة | حاسبة السعرات والخطة الغذائية</title>
+<meta name="claude:search" content="صفحة عربية تحسب السعرات اليومية ومؤشر كتلة الجسم وتقترح خطة غذائية وبرنامج تدريب. فيها حاسبة سعرات للأكل ونصائح حول الطول والنمو.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f7f4;--card:#fff;--ink:#14241c;--mut:#5b6e63;--line:#dbe6df;--ac:#0f8a5f;--on:#fff;--warn:#fff4dc}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1612;--card:#17221c;--ink:#e8f1ec;--mut:#9db3a7;--line:#2a3a31;--ac:#35c48d;--on:#06231a;--warn:#3a2f14}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 Cairo,system-ui,sans-serif}
+main,header>div{max-width:860px;margin:auto;padding:0 16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:18px 0;scroll-margin-top:64px}
+h2{margin:0 0 10px;font-size:1.3rem}h3{margin:16px 0 6px;font-size:1.05rem}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>header{background:linear-gradient(135deg,#0b5d42,#16a574);color:#fff;padding:36px 0}header h1{margin:0;font-size:2rem;font-weight:800}
+nav{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:8px 12px;justify-content:safe center;z-index:5}
+nav button{white-space:nowrap}
+button{font:600 .95rem Cairo,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 16px;cursor:pointer}
+button.p{background:var(--ac);color:var(--on);border-color:var(--ac);padding:10px 26px}</style>
+<header><div><h1>رشاقة 🥗</h1><p>احسب سعراتك، تابع وزنك وطولك، واحصل على خطة أكل وتدريب تناسبك.</p></div></header>
+<nav><button data-go="calc">حاسبتي</button><button data-go="plan">الخطة الغذائية</button><button data-go="photo">📷 صوّر أكلك</button><button data-go="food">سعرات الأكل</button><button data-go="train">التدريب</button><button data-go="height">الطول</button></nav>
+<main>
+<section id="calc"><style>.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}label{display:block;font-weight:600;font-size:.9rem}
+input,select{width:100%;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.st{background:var(--bg);border-radius:14px;padding:12px;text-align:center}.st b{display:block;font-size:1.5rem;color:var(--ac)}.n{background:var(--warn);border-radius:12px;padding:10px 14px;margin-top:12px}</style>
+<h2>بياناتك</h2>
+<form id="f" novalidate><div class="g">
+<label>العمر (13 - 80)<input id="age" type="number" inputmode="numeric"></label>
+<label>الجنس<select id="sex"><option value="m">ذكر</option><option value="f">أنثى</option></select></label>
+<label>الطول (سم)<input id="h" type="number" inputmode="decimal"></label>
+<label>الوزن (كغ)<input id="w" type="number" inputmode="decimal"></label>
+<label>النشاط<select id="act"><option value="0">قليل الحركة</option><option value="1" selected>خفيف (1-3 أيام رياضة)</option><option value="2">متوسط (3-5 أيام)</option><option value="3">عالٍ (6-7 أيام)</option></select></label>
+<label>الهدف<select id="goal"><option value="keep">الحفاظ على الوزن</option><option value="lose">إنقاص الوزن</option><option value="gain">زيادة الوزن / العضل</option></select></label>
+</div><p><button class="p" type="submit">احسب خطتي</button></p></form>
+<div id="res" aria-live="polite"></div></section>
+
+<section id="plan"><h2>خطتك الغذائية</h2><div id="days"></div><div id="meals"><p>أدخل بياناتك واضغط «احسب خطتي» لتظهر الكميات المناسبة لك.</p></div></section>
+
+<section id="photo"><style>#prev{max-width:100%;max-height:320px;border-radius:14px;display:block;margin:10px 0}#found label{margin:8px 0}</style>
+<h2>📷 احسب السعرات بالصورة</h2><p>صوّر طبقك من الأعلى في إضاءة جيدة. النتيجة تقدير وقد تخطئ، خاصة في الزيت والصلصات، فصحّح الغرامات قبل الإضافة. تُرسل الصورة إلى Claude لتحليلها.</p>
+<input id="pic" type="file" accept="image/*" aria-label="اختر صورة الطعام"><img id="prev" alt="صورة الطبق" hidden>
+<p><button class="p" id="scan" type="button" disabled>حلّل الصورة</button></p><p id="msg" role="status"></p><div id="found"></div></section>
+
+<section id="food"><style>.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.row label{flex:1;min-width:130px}li button{padding:0 10px;margin-inline-start:8px}</style>
+<h2>حاسبة سعرات الأكل</h2>
+<div class="row"><label>الطعام<select id="item"></select></label><label>الكمية (غرام)<input id="gr" type="number" inputmode="numeric" value="100"></label><button class="p" id="add" type="button">أضف</button></div>
+<ul id="list"></ul><p id="tot"></p><small>القيم تقريبية لكل 100غ، وتختلف حسب طريقة الطبخ.</small></section>
+
+<section id="train"><h2>برنامج التدريب الأسبوعي</h2>
+<h3>الأحد: الجزء العلوي</h3><p>ضغط (على الركبتين للمبتدئ) 3×8-12 · سحب بحقيبة محمّلة 3×10 · رفع قارورات ماء للكتف 3×12 · بلانك 3×30 ثانية</p>
+<h3>الثلاثاء: الجزء السفلي</h3><p>سكوات 3×12 · اندفاع أمامي 3×10 لكل رجل · جسر الورك 3×15 · رفع السمانة 3×15</p>
+<h3>الخميس: الجسم كامل</h3><p>سكوات 3×10 · ضغط 3×8 · سوبرمان 3×12 · نط الحبل 5×دقيقة</p>
+<h3>الأيام الأخرى</h3><p>مشي سريع أو سباحة أو كرة 30 دقيقة، مع يوم راحة كامل. من عمرهم أقل من 18 يحتاجون حوالي 60 دقيقة حركة يومياً.</p>
+<p>ابدأ كل حصة بإحماء 5-10 دقائق، وزد التكرارات تدريجياً كل أسبوعين. توقف إذا شعرت بألم أو دوخة.</p></section>
+
+<section id="height"><h2>الطول: الحقيقة والنصائح</h2>
+<div class="n">طولك تحدده الوراثة أساساً. بعد انغلاق صفائح النمو (غالباً 14-16 للبنات و16-18 للأولاد) لا يزيد الطول بأي تمرين أو مكمّل أو دواء يباع على الإنترنت.</div>
+<h3>إذا كنت ما زلت تنمو</h3><ul><li>نم 8-10 ساعات ليلاً.</li><li>كل ما يكفيك ولا تتبع حمية قاسية.</li><li>بروتين في كل وجبة، وكالسيوم (حليب، ياغورت، جبن، سردين).</li><li>فيتامين د: شمس باعتدال، وتحليل عند الطبيب إن لزم.</li><li>رياضة منتظمة. تمارين المقاومة بأداء صحيح لا توقف النمو.</li></ul>
+<h3>للكبار</h3><p>تقوية الظهر والبطن وتصحيح الجلسة يجعلانك تبدو أطول، دون زيادة حقيقية في العظام.</p>
+<h3>راجع الطبيب إذا</h3><p>توقف النمو مبكراً، أو كنت أقصر بكثير من أقرانك، أو تأخرت علامات البلوغ.</p></section>
+<p style="color:var(--mut);font-size:.85rem">هذه تقديرات عامة وليست استشارة طبية. الحامل والمرضع ومرضى السكري أو الكلى وغيرهم من أصحاب الأمراض المزمنة يحتاجون إلى متابعة طبيب أو أخصائي تغذية.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const F={"خبز":[270,9],"كسكس مطبوخ":[112,4],"أرز مطبوخ":[130,3],"معكرونة مطبوخة":[157,6],"بطاطا مسلوقة":[87,2],"شوفان":[389,17],"عدس مطبوخ":[116,9],"لوبيا مطبوخة":[127,9],"حمص مطبوخ":[164,9],"صدر دجاج مطبوخ":[165,31],"لحم بقري مطبوخ":[250,26],"سردين":[208,25],"بيض":[143,13],"حليب":[60,3],"ياغورت طبيعي":[61,4],"جبن طري":[300,14],"تمر":[282,2],"موز":[89,1],"تفاح":[52,0],"برتقال":[47,1],"خضر سلطة":[20,1],"خضر مطبوخة":[45,2],"زيت زيتون":[884,0],"لوز":[579,21],"شوربة فريك":[60,3],"بوراك مقلي":[280,9]};
+const D=[[["فطور",{"حليب":250,"خبز":60,"بيض":100,"برتقال":150}],["غداء",{"كسكس مطبوخ":250,"صدر دجاج مطبوخ":120,"خضر مطبوخة":200,"زيت زيتون":10}],["لمجة",{"ياغورت طبيعي":125,"تمر":40,"لوز":20}],["عشاء",{"عدس مطبوخ":250,"خبز":50,"خضر سلطة":150,"زيت زيتون":10}]],
+[["فطور",{"شوفان":50,"حليب":250,"موز":100,"لوز":15}],["غداء",{"لوبيا مطبوخة":250,"خبز":80,"سردين":80,"خضر سلطة":150,"زيت زيتون":10}],["لمجة",{"تفاح":150,"جبن طري":30,"خبز":30}],["عشاء",{"شوربة فريك":300,"صدر دجاج مطبوخ":100,"خبز":60,"خضر مطبوخة":150}]],
+[["فطور",{"خبز":80,"جبن طري":40,"حليب":250,"تمر":30}],["غداء",{"أرز مطبوخ":250,"لحم بقري مطبوخ":100,"خضر مطبوخة":200,"زيت زيتون":10}],["لمجة",{"ياغورت طبيعي":125,"موز":120}],["عشاء",{"معكرونة مطبوخة":200,"بيض":100,"خضر سلطة":150,"زيت زيتون":10}]]];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+let S={day:0,target:0,list:[],v:null};
+const save=()=>{S.v=["age","sex","h","w","act","goal"].map(i=>$(i).value);try{localStorage.setItem("rsh",JSON.stringify(S))}catch(e){}};
+const stat=(t,v)=>`<div class="st">${t}<b>${v}</b></div>`;
+function calc(){
+ const a=+$("age").value,h=+$("h").value,w=+$("w").value,m=$("sex").value=="m",i=+$("act").value;let goal=$("goal").value;
+ if(!(a>=13&&a<=80&&h>=120&&h<=230&&w>=30&&w<=250)){S.target=0;$("res").innerHTML='<div class="n">تأكد من العمر (13-80) والطول (120-230 سم) والوزن (30-250 كغ).</div>';plan();food();return}
+ const bmi=w/(h/100)**2,kid=a<19;let tdee,t,note="";
+ if(kid){const pa=(m?[1,1.13,1.26,1.42]:[1,1.16,1.31,1.56])[i];
+  tdee=m?88.5-61.9*a+pa*(26.7*w+903*h/100)+25:135.3-30.8*a+pa*(10*w+934*h/100)+25;t=tdee;
+  note="أنت في سن النمو: الخطة للحفاظ على التغذية الكافية، دون إنقاص سعرات. مؤشر الكتلة في هذا العمر يُقرأ بمنحنيات النمو، فاستشر طبيباً إن كان وزنك يقلقك.";
+  if(goal=="gain")t=tdee+250}
+ else{tdee=(10*w+6.25*h-5*a+(m?5:-161))*[1.2,1.375,1.55,1.725][i];t=tdee;
+  if(goal=="lose"){if(bmi<20){note="وزنك لا يحتاج إلى إنقاص، لذلك حسبنا سعرات الحفاظ عليه."}else t=Math.max(tdee-400,Math.min(tdee,m?1500:1200))}
+  if(goal=="gain")t=tdee+300;
+  if(bmi<18.5)note+=" وزنك أقل من الطبيعي، ويُنصح بمراجعة طبيب."}
+ t=Math.round(t/10)*10;S.target=t;
+ const cat=bmi<18.5?"نحافة":bmi<25?"طبيعي":bmi<30?"وزن زائد":"سمنة";
+ const pr=Math.round(t*.2/4),fat=Math.round(t*.3/9),cb=Math.round(t*.5/4);
+ $("res").innerHTML=`<div class="g">${stat("سعراتك اليومية",t)}${kid?"":stat("مؤشر الكتلة · "+cat,bmi.toFixed(1))+stat("الوزن الصحي (كغ)",Math.round(18.5*(h/100)**2)+" - "+Math.round(24.9*(h/100)**2))}${stat("بروتين (غ)",pr)}${stat("كربوهيدرات (غ)",cb)}${stat("دهون (غ)",fat)}${stat("ماء (لتر تقريباً)",Math.min(3.5,Math.max(1.5,w*.033)).toFixed(1))}</div>${note?`<div class="n">${note}</div>`:""}`;
+ plan();food();save()}
+function plan(){
+ $("days").innerHTML=D.map((_,i)=>`<button type="button" data-day="${i}" class="${i==S.day?"p":""}">اليوم ${i+1}</button>`).join(" ");
+ if(!S.target){$("meals").innerHTML="<p>أدخل بياناتك واضغط «احسب خطتي» لتظهر الكميات المناسبة لك.</p>";return}
+ const d=D[S.day],kc=o=>Object.entries(o).reduce((s,[n,g])=>s+F[n][0]*g/100,0),k=S.target/d.reduce((s,x)=>s+kc(x[1]),0);
+ $("meals").innerHTML=d.map(([n,o])=>`<h3>${n} · حوالي ${Math.round(kc(o)*k)} سعرة</h3><ul>${Object.entries(o).map(([f,g])=>`<li>${f}: ${Math.round(g*k/5)*5}غ</li>`).join("")}</ul>`).join("")}
+function food(){
+ let c=0,p=0;$("list").innerHTML=S.list.map(([n,g,k,q],i)=>{const x=(k??F[n][0])*g/100;c+=x;p+=(q??F[n][1])*g/100;return`<li>${esc(n)} · ${g}غ = ${Math.round(x)} سعرة<button type="button" data-del="${i}" aria-label="حذف">×</button></li>`}).join("");
+ $("tot").innerHTML=`<b>المجموع: ${Math.round(c)} سعرة · ${Math.round(p)}غ بروتين</b>`+(S.target?` · من هدفك ${S.target}`:"")}
+$("item").innerHTML=Object.keys(F).map(n=>`<option>${n}</option>`).join("");
+$("f").onsubmit=e=>{e.preventDefault();calc()};
+$("add").onclick=()=>{const g=+$("gr").value;if(g>0&&g<=3000){S.list.push([$("item").value,g]);food();save()}};
+document.addEventListener("click",e=>{const d=e.target.dataset;if(d.go)$(d.go).scrollIntoView({behavior:"smooth"});if(d.day){S.day=+d.day;plan();save()}if(d.del){S.list.splice(+d.del,1);food();save()}});
+function start(data){let s=data&&data.v?data:null;if(!s)try{s=JSON.parse(localStorage.getItem("rsh"))}catch(e){}
+ if(s){S=s;(s.v||[]).forEach((v,i)=>$(["age","sex","h","w","act","goal"][i]).value=v)}
+ if(S.target)calc();else{plan();food()}}
+window.claude?.hot?.snapshot(()=>(S.v=["age","sex","h","w","act","goal"].map(i=>$(i).value),S));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+let AI=null,found=[];
+(async()=>{try{AI=await window.claude?.use("sample");const c=AI&&await AI.limits();if(!c?.images)AI=null}catch(e){AI=null}
+ if(!AI){$("msg").textContent="يمكنك اختيار الصورة ومعاينتها، لكن تحليلها لا يعمل هنا. افتح رابط الموقع داخل Claude، أو استعمل الحاسبة اليدوية أسفله."}else $("scan").disabled=!$("pic").files[0]})();
+$("pic").onchange=()=>{const f=$("pic").files[0];found=[];$("found").innerHTML="";if(AI)$("msg").textContent="";$("prev").hidden=!f;if(f)$("prev").src=URL.createObjectURL(f);$("scan").disabled=!(f&&AI)};
+$("scan").onclick=async()=>{const f=$("pic").files[0];if(!f||!AI)return;$("scan").disabled=true;$("msg").textContent="جاري التحليل... قد يستغرق دقيقة.";$("found").innerHTML="";
+ try{const d=await AI.json('حلّل صورة الطعام (قد يكون أكلاً جزائرياً). قدّر كل صنف ظاهر. أجب فقط بـ JSON: {"items":[{"name":"اسم عربي","grams":150,"kcal100":120,"protein100":5}]} حيث kcal100 و protein100 لكل 100 غرام. إن لم يكن في الصورة طعام فأعد {"items":[]}.',{images:f});
+  if($("pic").files[0]!==f)return;
+  found=(d.items||[]).map(x=>({n:String(x.name),g:Math.round(+x.grams),k:+x.kcal100,q:+x.protein100||0})).filter(x=>x.g>0&&x.k>=0);
+  if(!found.length){$("msg").textContent="لم أتعرف على طعام في الصورة. جرّب صورة أوضح."}else{$("msg").textContent="";draw()}}
+ catch(e){$("msg").textContent=e.code=="rate_limited"?"وصلت إلى حد الاستعمال. حاول لاحقاً.":e.code=="not_granted"?"لم يتم السماح بتحليل الصور.":e.code=="image_rejected"?"لم تُقبل الصورة. جرّب صورة أخرى.":"تعذّر التحليل. حاول مرة أخرى."}
+ $("scan").disabled=false};
+const sum=()=>Math.round(found.reduce((s,x)=>s+x.g*x.k/100,0));
+function draw(){$("found").innerHTML=found.map((x,i)=>`<label>${esc(x.n)} (غرام) · ${Math.round(x.k)} سعرة/100غ<input type="number" data-i="${i}" value="${x.g}"></label>`).join("")+`<p><b id="psum">المجموع التقديري: ${sum()} سعرة</b></p><button class="p" type="button" id="take">أضف إلى يومي</button>`}
+$("found").oninput=e=>{found[e.target.dataset.i].g=Math.max(0,+e.target.value||0);$("psum").textContent=`المجموع التقديري: ${sum()} سعرة`};
+$("found").onclick=e=>{if(e.target.id!="take")return;found.forEach(x=>x.g>0&&S.list.push([x.n,x.g,x.k,x.q]));found=[];$("found").innerHTML="";$("msg").textContent="تمت الإضافة إلى حاسبة السعرات أسفله.";food();save()};
+</script>
+</body></html>
